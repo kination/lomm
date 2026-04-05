@@ -1,0 +1,43 @@
+[package]
+name = "lomm-kernel"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+default = ["candle-backend"]
+candle-backend = [
+    "dep:candle-core",
+    "dep:candle-transformers",
+    "dep:candle-nn",
+    "dep:tokenizers",
+    "dep:tokio-stream",
+]
+
+[dependencies]
+thiserror = "1"
+futures = "0.3"
+tokio = { version = "1", features = ["full"] }
+
+[dependencies.candle-core]
+version = "0.8"
+features = ["metal"]
+optional = true
+
+[dependencies.candle-transformers]
+version = "0.8"
+optional = true
+
+[dependencies.candle-nn]
+version = "0.8"
+optional = true
+
+[dependencies.tokenizers]
+version = "0.19"
+optional = true
+
+[dependencies.tokio-stream]
+version = "0.1"
+optional = true
+
+[dev-dependencies]
+tokio = { version = "1", features = ["full"] }

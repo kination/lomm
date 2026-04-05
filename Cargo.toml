@@ -1,0 +1,3 @@
+[workspace]
+members = ["lomm-kernel", "lomm-runtime"]
+resolver = "2"

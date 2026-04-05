@@ -19,16 +19,16 @@ futures = "0.3"
 tokio = { version = "1", features = ["full"] }
 
 [dependencies.candle-core]
-version = "0.8"
+version = "0.10"
 features = ["metal"]
 optional = true
 
 [dependencies.candle-transformers]
-version = "0.8"
+version = "0.10"
 optional = true
 
 [dependencies.candle-nn]
-version = "0.8"
+version = "0.10"
 optional = true
 
 [dependencies.tokenizers]

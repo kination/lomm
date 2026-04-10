@@ -29,6 +29,7 @@ fn lomm_bin() -> PathBuf {
 // ── run command ─────────────────────────────────────────────────────────────
 
 #[test]
+#[ignore = "requires real model inference; run with --ignored on capable hardware"]
 fn cli_run_exits_successfully() {
     if !fixtures_available() {
         eprintln!("SKIP: fixtures not found");
@@ -46,6 +47,7 @@ fn cli_run_exits_successfully() {
 }
 
 #[test]
+#[ignore = "requires real model inference; run with --ignored on capable hardware"]
 fn cli_run_produces_nonempty_stdout() {
     if !fixtures_available() {
         eprintln!("SKIP: fixtures not found");
@@ -67,6 +69,7 @@ fn cli_run_produces_nonempty_stdout() {
 }
 
 #[test]
+#[ignore = "requires real model inference; run with --ignored on capable hardware"]
 fn cli_run_short_prompt_completes_without_hang() {
     if !fixtures_available() {
         eprintln!("SKIP: fixtures not found");
@@ -87,6 +90,40 @@ fn cli_run_short_prompt_completes_without_hang() {
     assert!(status.success());
     // Should produce some output and exit — if it hangs this will timeout in CI.
     eprintln!("Completed in {:.1}s", elapsed.as_secs_f64());
+}
+
+// ── repl ────────────────────────────────────────────────────────────────────
+
+#[test]
+#[ignore = "requires real model inference; run with --ignored on capable hardware"]
+fn cli_repl_reads_stdin_and_produces_output() {
+    if !fixtures_available() {
+        eprintln!("SKIP: fixtures not found");
+        return;
+    }
+    use std::io::Write;
+    use std::process::Stdio;
+
+    let mut child = Command::new(lomm_bin())
+        .args(["run",
+               fixture_model().to_str().unwrap(),
+               fixture_tokenizer().to_str().unwrap()])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("failed to spawn lomm");
+
+    // Send one completion-style prompt then close stdin (EOF → REPL exits).
+    if let Some(mut stdin) = child.stdin.take() {
+        writeln!(stdin, "The capital of France is").ok();
+        // dropping stdin signals EOF
+    }
+
+    let output = child.wait_with_output().expect("failed to wait");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    eprintln!("REPL stdout: {:?}", stdout);
+    assert!(!stdout.trim().is_empty(), "expected REPL output on stdout");
 }
 
 // ── error paths ─────────────────────────────────────────────────────────────
